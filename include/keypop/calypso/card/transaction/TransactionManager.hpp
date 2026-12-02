@@ -114,15 +114,41 @@ public:
      * Schedules the execution of one or more "Put Data" command to inject the
      * provided data associated with the provided data type.
      *
-     * <p>This command can be performed only out of a secure session.
+     * <p>The secure session requirements depend on the tag:
+     *
+     * <ul>
+     *   <li>PutDataTag::CARD_KEY_PAIR, PutDataTag::CARD_CERTIFICATE and
+     *       PutDataTag::CA_CERTIFICATE: the command can be performed only out
+     *       of a secure session.
+     *   <li>PutDataTag::APPLICATION_AID and PutDataTag::STORED_VALUE_LINK: the
+     *       command can be performed only within a secure session opened in
+     *       symmetric crypto mode. The card also requires the session to be
+     *       opened with the
+     *       keypop::calypso::card::WriteAccessLevel::PERSONALIZATION level
+     *       (issuer key); otherwise it rejects the command and the processing
+     *       of the commands fails.
+     * </ul>
+     *
+     * <p>The expected data depends on the tag:
+     *
+     * <ul>
+     *   <li>PutDataTag::APPLICATION_AID: the new AID (5 to 16 bytes).
+     *   <li>PutDataTag::STORED_VALUE_LINK: the AID of the Stored Value
+     *       application to link (5 to 16 bytes), or an empty array to cancel
+     *       the existing link.
+     * </ul>
      *
      * @param tag The data type.
      * @param data The data to inject.
      * @return The current instance.
      * @throw UnsupportedOperationException If the Put Data command with the
-     * provided tag is not supported.
-     * @throw IllegalArgumentException If tag is null or data is empty.
-     * @throw IllegalStateException If a secure session is open.
+     * provided tag is not supported, in particular
+     * PutDataTag::APPLICATION_AID} and PutDataTag::STORED_VALUE_LINK outside
+     * the symmetric crypto mode.
+     * @throw IllegalArgumentException If tag or data is null, or if data length
+     * is inconsistent with the tag.
+     * @throw IllegalStateException If the secure session state does not meet
+     * the requirements of the provided tag.
      * @since 2.1.0
      */
     virtual T&
